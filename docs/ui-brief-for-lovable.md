@@ -288,15 +288,10 @@ Pause polling when `document.hidden` is true.
 
 ## 7. Putting the build into the app
 
-1. Export the Lovable project to GitHub (or download it).
-2. In `vite.config.ts`, set `base: "/"` and, for local development, proxy the API:
+The UI lives in its own repository, https://github.com/Jayet95/AIAnalyze-UI, linked into this repo as the `ui/` submodule.
 
-   ```ts
-   server: { proxy: { "/api": "http://127.0.0.1:5280" } }
-   ```
-
-3. `npm install` then `npm run build`.
-4. Replace the contents of `AIAnalyze/wwwroot/` with the contents of `dist/` (keep `fixtures.json` out of the production build, or load it only in mock mode).
-5. Reinstall (`scripts\install-service.ps1`) or, for a quick look, run the app from the build folder and open <http://127.0.0.1:5280/>.
+1. In Lovable, make sure the project is connected to that GitHub repository, so every change is pushed there.
+2. Keep `npm run build:local` working (it builds `dist-local`, with relative URLs and hash routing, which the installer copies into `wwwroot`).
+3. The installer (`scripts\install-service.ps1`) fetches the latest `ui` commit, builds it and installs it. To pin the version in this repo, update the submodule: `git submodule update --remote ui`, then commit.
 
 The API does not change when the UI does, so the UI can be rebuilt any time.
