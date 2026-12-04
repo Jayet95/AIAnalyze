@@ -174,3 +174,12 @@ When `overview.playing` is not null, the board dims (other parts at about 30% op
 ## 9. After Lovable
 
 The branch `design-inside-a-pc` comes back to the main repository the same way as before: the second computer builds it (`npx tsc --noEmit`, `npx vitest run`, `npm run build:local`), checks it with `?mock=1` and against the real service, and only then does it go to AIAnalyze-UI `main` and the `ui` submodule pointer.
+
+---
+
+## 10. Answers to Lovable's first questions
+
+- **Drive type (M.2 or bay):** not available. Windows reports SSD or HDD per physical disk, but not the connector, and not which drive letter is on which disk. Draw all drives the same way.
+- **Laptop or desktop:** a laptop has a Health check with id `battery` in `/api/health` → `report.checks` (it exists only on PCs with a battery). Use that first. Fall back to "cooling `Unknown` and no system fans" only when the health report isn't loaded yet.
+- **Fan with RPM but no percentage:** RPM is a real reading, so the fan spins. Base the speed on RPM: 3000 RPM or more is the top speed (2 turns per second), 0 RPM stands still. Show the RPM as text. A fan with neither value stays still.
+- **Check now:** it exists. `usePc` in `use-pc.ts` returns `checking` and `checkNow`, which call `api.check()` (`POST /api/health/run`). The Health screen uses them in `health.tsx`. Put the same button in the Windows panel. `use-pc.ts` polls `/api/health` every 2 s after **Check now** only while `view === "health"`. If the Windows panel is a different view, add it to that condition. That is an allowed change to `use-pc.ts`; list it in your report.
