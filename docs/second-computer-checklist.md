@@ -1,5 +1,27 @@
 # Second computer: checklist
 
+## Round 16: the "inside your PC" board (branch `design-inside-a-pc` of AIAnalyze-UI)
+
+This branch is `merge-assistant-home` (Round 15) plus the new home screen: a motherboard drawn from this PC's real parts. Run Round 15 on **this branch instead** (`git checkout design-inside-a-pc` in step 1), so one build tests both. Like Round 15, it was written without npm and **has never been compiled**. Send the full output of any step that fails.
+
+Also fixed since Round 15 was written: a test string in `api.test.ts` was split across lines and would have failed `tsc`.
+
+Check with `?mock=1`, then against the real service:
+
+- **Home ("Your PC" tab, `#/`):** a dark motherboard with the CPU (temperature in its color), the graphics card with its real number of fans, the RAM sticks in their slots (empty slots dashed), the drives with free-space bars, the case fans, a "Windows" chip and an "AI ASSIST" chip. The chat is docked on the right.
+- **Motion follows real readings:** fans spin faster with higher fan % (or RPM), traces from the CPU and GPU pulse faster under load, liquid flows in the tubes only if a pump reports RPM. A fan with no reading stays still.
+- **Problems on parts:** with sample data, a marker on the graphics card (FPS drop) and on the drives (drive filling up). Click a marker: the details and an **Ask** button. Below the board, "What I'm watching" lists the same items as text, each with "on graphics card"-style links.
+- **Zoom:** click a part (or Tab to it and press Enter): the board zooms in and a panel opens with that part's details, charts and findings. Escape or **Back to board** zooms out. The address becomes `#/part/gpu` and so on.
+- **Windows panel:** **Check now** works and the time updates.
+- **Cooling and RAM panels:** the same cooling and memory views as on Health/System.
+- **Assistant:** ask "Is anything wrong with my PC right now?". While a step such as "Searching the Event Log…" runs, a light line goes from the AI ASSIST chip to the part it checks.
+- **Game mode:** while a game runs (real service), the board dims and shows the game, FPS and CPU/GPU gauges. **Show the board** hides it until the next game.
+- **Reduced motion:** with Windows Settings → Accessibility → Visual effects → Animation effects **off**, nothing spins or pulses and fans show their RPM as text.
+- **Lightweight:** AIAnalyze's window open on the board should not add noticeable CPU use (Task Manager, the AIAnalyze window process).
+- Health, Live, Sessions and System tabs still work as before.
+
+Send back: the outputs of `npx tsc --noEmit`, `npx vitest run` and `npm run build:local`, the size of `dist-local` (`(Get-ChildItem -Recurse .\dist-local | Measure-Object Length -Sum).Sum / 1MB`), screenshots of the board (sample and real, and one zoomed part), and anything that looks wrong.
+
 ## Round 15: build and test the merged UI (branch `merge-assistant-home` of AIAnalyze-UI)
 
 The new Lovable design (Assistant home, tool steps, email alerts) was ported by hand onto the existing UI, so the cooling, motherboard, RAM, Check now and feedback parts stay. It was written on a computer that can't run npm, so **nothing in it has been compiled or run yet**: this round is its first build. It's on a branch; main of AIAnalyze-UI is unchanged.
