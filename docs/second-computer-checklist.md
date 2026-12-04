@@ -1,5 +1,48 @@
 # Second computer: checklist
 
+## Round 15: build and test the merged UI (branch `merge-assistant-home` of AIAnalyze-UI)
+
+The new Lovable design (Assistant home, tool steps, email alerts) was ported by hand onto the existing UI, so the cooling, motherboard, RAM, Check now and feedback parts stay. It was written on a computer that can't run npm, so **nothing in it has been compiled or run yet**: this round is its first build. It's on a branch; main of AIAnalyze-UI is unchanged.
+
+1. Get it (normal PowerShell, in the AIAnalyze folder):
+
+   ```powershell
+   git pull
+   git submodule update --init ui
+   cd ui
+   git fetch origin
+   git checkout merge-assistant-home
+   ```
+
+2. Install, type-check, test and build. Send the full output of any step that fails:
+
+   ```powershell
+   npm install --no-audit --no-fund
+   npx tsc --noEmit
+   npx vitest run
+   npm run build:local
+   ```
+
+   `vitest` should report the old tests plus `assistant-rules.test.ts` and 4 new tests in `api.test.ts`, all passing.
+
+3. Check it with sample data: `npx vite --config vite.local.config.ts`, then open the address it prints with `?mock=1` added. Check:
+   - The **Assistant** tab opens first: verdict card with chips, "What I'm watching" with a red "● LIVE NOW" item, and the Trends card.
+   - The chat is docked on the right, with "Good …" plus the headline, and the suggested questions.
+   - **Ask** on an item sends its question. "Searching the Event Log…" appears with a spinner, turns into a check mark, then the answer streams in.
+   - Health, Live, Sessions and System look as before: cooling, motherboard and RAM slots, and "Check now".
+   - **Ask AI** on another tab opens the drawer with the same conversation.
+   - Settings has Assistant, Notifications (email toggle, then "Send a test email" once it's on) and Privacy.
+
+4. Against the real service (**Administrator**). The installer would switch `ui` back to the pinned version, so copy the build by hand:
+
+   ```powershell
+   Copy-Item -Recurse -Force .\dist-local\* "C:\Program Files\AIAnalyze\wwwroot\"
+   ```
+
+   Open AIAnalyze. The Assistant tab shows this PC's real overview, Settings shows Notifications with the reason "This build has no AIAnalyze server set up yet." and the toggle disabled.
+
+5. Send back: the outputs of step 2, screenshots of the Assistant tab (sample and real) and Settings, and anything that looks wrong. When it passes, AIAnalyze-UI main gets this branch and the main repo points `ui` to it.
+
 ## Reply to Round 13 (fixed on main)
 
 - **28, UI build:** `build-ui.ps1` now hands the command line to cmd verbatim (`ProcessStartInfo`, `cmd /d /s /c "..."`). The `cmd.exe /c $line2` variant from Round 13 works only while the log path has no spaces: PowerShell 5.1 re-quotes arguments that contain both quotes and spaces. Tested here with `npm --version` and a log path with spaces. Please confirm the reinstall now prints `Installed the new UI.` with no manual build.
